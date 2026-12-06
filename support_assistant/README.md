@@ -494,7 +494,7 @@ The 20-query labelled benchmark achieved:
 - **Hit@1: 95.0% (19/20)**
 - **Hit@3: 100.0% (20/20)**
 - **MRR@3: 0.975**
-- Mean warm-model query-embedding + Chroma retrieval latency: **8.661 ms**
+- Mean warm-model query-embedding + Chroma retrieval latency: **7.357 ms**
 
 See [../evaluation/RESULTS.md](../../evaluation/RESULTS.md) for the evaluation method and limitations.
 
