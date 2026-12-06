@@ -115,6 +115,4 @@ def test_logs_classification_and_regression_runs(tmp_path):
     artifact_paths = {
         item.path for item in client.list_artifacts(classification_run_id, "evaluation")
     }
-    assert "evaluation/grid_search_cv_results.csv" in {
-        item.path for item in client.list_artifacts(classification_run_id)
-    } or "grid_search_cv_results.csv" in artifact_paths
+    assert any(path.endswith("grid_search_cv_results.csv") for path in artifact_paths)
