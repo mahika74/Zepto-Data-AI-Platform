@@ -11,7 +11,7 @@ The project combines **data engineering, data analytics, machine learning, retri
 | Module | Focus | Technologies |
 |---|---|---|
 | **Module 1 – Data Pipeline** | Web scraping, data cleaning, SQLite, SQL and Pandas analytics | Python, BeautifulSoup, Pandas, SQLite, SQL |
-| **Module 2 – Analytics & ML** | EDA, preprocessing, classification, regression and model tuning | Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, Joblib |
+| **Module 2 – Analytics & ML** | EDA, preprocessing, classification, regression, model tuning and MLflow experiment tracking | Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn, Joblib, MLflow |
 | **Module 3 – Support Assistant** | RAG-based Zepto policy assistant | Sentence Transformers, ChromaDB, LangGraph, FastAPI, Docker |
 
 ---
@@ -295,6 +295,21 @@ best_pipeline.joblib
 ```
 
 The saved pipeline is then reloaded and used to generate predictions from raw input data.
+
+## MLflow Experiment Tracking
+
+The final section of `analytics/02_modeling.ipynb` logs the already-fitted notebook models to an MLflow experiment. It records classifier and regression metrics, estimator parameters, GridSearchCV results, classification reports, confusion matrices and fitted model artifacts.
+
+The experiment contains seven runs covering Logistic Regression, Decision Tree, Random Forest, tuned Random Forest, class-weighted Random Forest, SMOTE Random Forest and fare regression. The tracking helper reuses the notebook's fitted objects; it does not retrain the models or change the original evaluation methodology.
+
+Install the analytics dependencies, run the modeling notebook from top to bottom, then open the MLflow UI:
+
+```powershell
+python -m pip install -r analytics/requirements.txt
+mlflow ui --backend-store-uri sqlite:///analytics/mlflow.db --port 5000
+```
+
+Open `http://127.0.0.1:5000` to compare the logged experiment runs. Local tracking data and model artifacts are excluded from Git. See [analytics/README.md](analytics/README.md#mlflow-experiment-tracking) for the full workflow.
 
 ## Module 2 Artifacts
 

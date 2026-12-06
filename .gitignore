@@ -25,3 +25,10 @@ Thumbs.db
 # IDE files
 .vscode/
 .idea/
+
+# MLflow local experiment tracking (machine-specific)
+analytics/mlflow.db
+analytics/mlflow.db-shm
+analytics/mlflow.db-wal
+analytics/mlartifacts/
+analytics/mlflow_run_summary.json
