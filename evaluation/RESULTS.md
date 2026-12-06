@@ -13,9 +13,9 @@
 | Hit@1 | **95.0% (19/20)** |
 | Hit@3 | **100.0% (20/20)** |
 | MRR@3 | **0.975** |
-| Mean retrieval latency | **8.661 ms** |
-| Median retrieval latency | 8.241 ms |
-| p95 retrieval latency | 11.516 ms |
+| Mean retrieval latency | **7.357 ms** |
+| Median retrieval latency | 7.174 ms |
+| p95 retrieval latency | 8.257 ms |
 
 The expected source ranked first for 19 queries. For the remaining account-information query, the expected source ranked second. All 20 expected sources appeared within the top three results.
 
