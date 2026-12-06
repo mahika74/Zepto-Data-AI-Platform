@@ -139,13 +139,22 @@ def _log_classification_run(
         if model_input_note:
             mlflow.set_tag("model_input_note", model_input_note)
 
-        mlflow.log_params(dict(common_params or {}))
+        mlflow.log_params({
+            str(key): _json_value(value)
+            for key, value in (common_params or {}).items()
+        })
         _log_estimator_params(mlflow, model)
         if extra_params:
             mlflow.log_params({
                 str(key): _json_value(value)
                 for key, value in extra_params.items()
+                if key != "cv_results"
             })
+            if extra_params.get("cv_results") is not None:
+                mlflow.log_text(
+                    pd.DataFrame(extra_params["cv_results"]).to_csv(index=False),
+                    "evaluation/grid_search_cv_results.csv",
+                )
 
         mlflow.log_metrics(metrics)
         mlflow.log_metric("test_rows", float(len(y_test)))
@@ -215,7 +224,10 @@ def _log_regression_run(
             "source_notebook": "analytics/02_modeling.ipynb",
             "model_class": estimator.__class__.__name__,
         })
-        mlflow.log_params(dict(common_params or {}))
+        mlflow.log_params({
+            str(key): _json_value(value)
+            for key, value in (common_params or {}).items()
+        })
         _log_estimator_params(mlflow, model)
         mlflow.log_metrics(metrics)
         mlflow.log_metric("test_rows", float(len(y_test)))
