@@ -381,3 +381,53 @@ The analytics workflow is organized into two notebooks:
 - `02_modeling.ipynb`
 
 The raw dataset and trained pipeline are stored locally in the `analytics` directory so that the analysis and prediction workflow can be reproduced without relying on the original interactive session.
+
+---
+
+# MLflow Experiment Tracking
+
+The final section of `02_modeling.ipynb` logs the models that the notebook has already trained and evaluated. It does not retrain them or change the existing split, preprocessing, or metrics.
+
+## What is tracked
+
+The notebook creates an MLflow experiment named **Zepto - Titanic ML Experiments** and records seven runs:
+
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- Tuned Random Forest
+- Class Weight Balanced Random Forest
+- SMOTE Random Forest
+- Fare Regression — Linear Regression
+
+For classification runs, MLflow records accuracy, precision, recall, F1 and ROC-AUC, along with the model parameters, classification report, confusion matrix and fitted model artifact.
+
+The tuned Random Forest run also records the GridSearchCV best parameters, five-fold cross-validation F1 and OOB score. The fare-regression run records MAE, RMSE, R² and adjusted R².
+
+The SMOTE run logs the trained classifier separately and records that its input must first be transformed using the notebook's fitted ColumnTransformer. It is not represented as a raw-input end-to-end pipeline.
+
+## Install the analytics dependencies
+
+From the repository root:
+
+```powershell
+python -m pip install -r analytics/requirements.txt
+```
+
+## Run the experiment tracking
+
+Open `analytics/02_modeling.ipynb` and run it from top to bottom, including the final **MLflow Experiment Tracking** section.
+
+The notebook writes local experiment metadata to `analytics/mlflow.db`, model artifacts to `analytics/mlartifacts/`, and a run summary to `analytics/mlflow_run_summary.json`. These generated files are excluded from Git.
+
+## View and compare runs
+
+From the repository root, start the MLflow UI:
+
+```powershell
+mlflow ui --backend-store-uri sqlite:///analytics/mlflow.db --port 5000
+```
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and select **Zepto - Titanic ML Experiments** to compare model runs, parameters, metrics and logged artifacts.
+
+Run the notebook's existing model-training cells before the MLflow section. The tracking helper expects those fitted model variables to exist in the notebook session.
