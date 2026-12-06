@@ -1,16 +1,23 @@
 import os
+from pathlib import Path
+
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = Path(__file__).resolve().parent
 
-DOCS_PATH = os.path.join(BASE_DIR, "docs")
-CHROMA_PATH = os.path.join(BASE_DIR, "chroma_db")
-COLLECTION_NAME = "zepto_policies"
+DOCS_PATH = Path(os.getenv("ZEPTO_POLICY_DOCS_PATH", BASE_DIR / "docs"))
+CHROMA_PATH = Path(os.getenv("ZEPTO_CHROMA_PATH", BASE_DIR / "chroma_db"))
+COLLECTION_NAME = os.getenv("ZEPTO_CHROMA_COLLECTION", "zepto_policies")
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
+MODEL_NAME = "all-MiniLM-L6-v2"
+POLICY_SOURCE_URL = "https://staticweb.zepto.com/terms-of-service/"
+POLICY_SOURCE_VERSION = "1.5"
+POLICY_SOURCE_LAST_UPDATED = "2026-08-20"
 
-client = chromadb.PersistentClient(path=CHROMA_PATH)
+model = SentenceTransformer(MODEL_NAME)
+
+client = chromadb.PersistentClient(path=str(CHROMA_PATH))
 
 collection = client.get_or_create_collection(
     name=COLLECTION_NAME,
@@ -18,67 +25,109 @@ collection = client.get_or_create_collection(
 )
 
 
-def build_index():
+def load_policy_documents():
+    """Load non-empty .txt policy documents and fail on missing placeholders."""
+    if not DOCS_PATH.exists():
+        raise FileNotFoundError(f"Policy documents directory not found: {DOCS_PATH}")
+
+    filenames = sorted(
+        name for name in os.listdir(DOCS_PATH)
+        if name.lower().endswith(".txt")
+    )
+
+    if not filenames:
+        raise ValueError(
+            f"No .txt policy documents found in {DOCS_PATH}. "
+            "Add policy source documents before building the RAG index."
+        )
+
     documents = []
     ids = []
-    embeddings = []
     metadatas = []
+    empty_files = []
 
-    for filename in sorted(os.listdir(DOCS_PATH)):
-        if not filename.endswith(".txt"):
+    for filename in filenames:
+        file_path = DOCS_PATH / filename
+        text = file_path.read_text(encoding="utf-8").strip()
+
+        if not text:
+            empty_files.append(filename)
             continue
 
-        file_path = os.path.join(DOCS_PATH, filename)
-
-        with open(file_path, "r", encoding="utf-8") as f:
-            text = f.read().strip()
-
-        document_id = filename.replace(".txt", "")
-
-        embedding = model.encode(
-            text,
-            normalize_embeddings=True
-        ).tolist()
-
         documents.append(text)
-        ids.append(document_id)
-        embeddings.append(embedding)
-        metadatas.append({"source": filename})
+        ids.append(Path(filename).stem)
+        metadatas.append({
+            "source": filename,
+            "source_url": POLICY_SOURCE_URL,
+            "source_version": POLICY_SOURCE_VERSION,
+            "source_last_updated": POLICY_SOURCE_LAST_UPDATED,
+        })
 
-    # Remove existing copies before rebuilding
-    if ids:
-        existing = collection.get(ids=ids)
+    if empty_files:
+        raise ValueError(
+            "Empty policy document(s) found: "
+            + ", ".join(empty_files)
+            + ". Populate or remove these placeholders before indexing."
+        )
 
-        if existing["ids"]:
-            collection.delete(ids=existing["ids"])
+    return documents, ids, metadatas
+
+
+def build_index():
+    documents, ids, metadatas = load_policy_documents()
+
+    vectors = model.encode(
+        documents,
+        normalize_embeddings=True,
+        show_progress_bar=False
+    ).tolist()
+
+    # Rebuild the collection from the current corpus to avoid stale documents.
+    existing = collection.get()
+    if existing.get("ids"):
+        collection.delete(ids=existing["ids"])
 
     collection.add(
         ids=ids,
         documents=documents,
-        embeddings=embeddings,
+        embeddings=vectors,
         metadatas=metadatas
     )
 
     print(f"Indexed {len(ids)} documents.")
     print(f"Collection count: {collection.count()}")
+    return len(ids)
 
 
 def search(query, n_results=3):
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("Search query must be a non-empty string.")
+
+    if not isinstance(n_results, int) or n_results < 1:
+        raise ValueError("n_results must be a positive integer.")
+
+    document_count = collection.count()
+    if document_count == 0:
+        raise RuntimeError(
+            "The Zepto policy collection is empty. "
+            "Run build_index() after populating support_assistant/docs."
+        )
+
     query_embedding = model.encode(
-        query,
+        query.strip(),
         normalize_embeddings=True
     ).tolist()
 
     return collection.query(
         query_embeddings=[query_embedding],
-        n_results=n_results
+        n_results=min(n_results, document_count)
     )
 
 
 if __name__ == "__main__":
     build_index()
 
-    test_query = "What is the delivery fee?"
+    test_query = "What extra charges may apply to a delivery?"
     results = search(test_query, n_results=3)
 
     print("Test query:", test_query)
