@@ -496,7 +496,7 @@ The 20-query labelled benchmark achieved:
 - **MRR@3: 0.975**
 - Mean warm-model query-embedding + Chroma retrieval latency: **8.661 ms**
 
-See [../../evaluation/RESULTS.md](../../evaluation/RESULTS.md) for the evaluation method and limitations.
+See [../evaluation/RESULTS.md](../../evaluation/RESULTS.md) for the evaluation method and limitations.
 
 ### Rebuild the local index
 
