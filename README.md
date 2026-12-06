@@ -903,7 +903,9 @@ The three modules demonstrate complete workflows from **data acquisition and dat
 
 The Support Assistant knowledge base contains eight concise, source-attributed summaries of the published Zepto Terms of Use (Version 1.5; last updated 20 August 2026): https://staticweb.zepto.com/terms-of-service/. These summaries are not the complete legal terms; product-specific conditions and later revisions may apply.
 
-A labelled 20-query benchmark evaluates the actual `all-MiniLM-L6-v2` and Chroma retrieval path, reporting Hit@1, Hit@3, MRR@3 and local retrieval latency. Run it from the repository root:
+A 20-query labelled benchmark runs the actual `all-MiniLM-L6-v2` and Chroma retrieval path. The latest measured run achieved **95.0% Hit@1, 100.0% Hit@3 and 0.975 MRR@3**, with **8.661 ms mean warm-model retrieval latency**. See [evaluation/RESULTS.md](evaluation/RESULTS.md) for methodology and limitations.
+
+Run it from the repository root:
 
 ```bash
 python evaluation/benchmark_zepto_policy_retrieval.py
