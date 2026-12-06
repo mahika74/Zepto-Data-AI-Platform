@@ -487,6 +487,17 @@ The eight local knowledge-base files contain concise summaries of selected secti
 
 The files cover account details, payments, product prices, delivery charges and ETAs, returns, cancellations, refunds, and customer support/security. They are concise project summaries, not the full legal terms. Product-specific checkout conditions and later source revisions may apply; refresh the corpus when the official terms change.
 
+### Measured retrieval result
+
+The 20-query labelled benchmark achieved:
+
+- **Hit@1: 95.0% (19/20)**
+- **Hit@3: 100.0% (20/20)**
+- **MRR@3: 0.975**
+- Mean warm-model query-embedding + Chroma retrieval latency: **8.661 ms**
+
+See [../../evaluation/RESULTS.md](../../evaluation/RESULTS.md) for the evaluation method and limitations.
+
 ### Rebuild the local index
 
 From the repository root:
@@ -503,12 +514,6 @@ The indexer rejects missing or empty policy files instead of silently embedding 
 python evaluation/benchmark_zepto_policy_retrieval.py
 ```
 
-The benchmark uses the same `all-MiniLM-L6-v2` model, Chroma collection configuration, and project `build_index()` / `search()` functions. It evaluates 20 labelled customer questions against the eight expected source documents and reports:
-
-- Hit@1 and Hit@3
-- Mean Reciprocal Rank at 3 (MRR@3)
-- Mean, median and p95 local retrieval latency
-
-The benchmark uses an isolated temporary Chroma store and does not modify the application's persistent index. Latency includes query embedding plus Chroma retrieval after the model has loaded; it excludes answer generation and API/network latency.
+The benchmark uses the same `all-MiniLM-L6-v2` model, Chroma collection configuration, and project `build_index()` / `search()` functions. It evaluates 20 labelled customer questions against the eight expected source documents. The benchmark uses an isolated temporary Chroma store and does not modify the application's persistent index. Latency excludes model cold-start, answer generation and API/network latency.
 
 The machine-readable result is written to `evaluation/zepto_policy_retrieval_results.json`. GitHub Actions runs the benchmark and uploads this report as a workflow artifact.
