@@ -1,7 +1,3 @@
-Source: Zepto Terms of Use, Version 1.5, last updated 20 August 2026.
-Source URL: https://staticweb.zepto.com/terms-of-service/
-Note: This file is a concise project summary, not a substitute for the full terms. Product-specific checkout terms and later revisions may apply.
-
 ORDER CANCELLATIONS
 
 User-requested cancellations require Zepto's prior acceptance. Sellers may cancel for shortages, force majeure, service or delivery issues, or suspected fraud. Accepted cancellations are not charged; prepaid amounts are refunded. (Terms §8.2.)
