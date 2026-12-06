@@ -73,6 +73,13 @@ def test_logs_classification_and_regression_runs(tmp_path):
             "Test Logistic Regression": {
                 "model": classifier,
                 "predictions": class_predictions,
+                "extra_params": {
+                    "grid_search.best_cv_f1": 0.75,
+                    "cv_results": pd.DataFrame([
+                        {"params": "{'max_depth': 5}", "mean_test_score": 0.75},
+                        {"params": "{'max_depth': 10}", "mean_test_score": 0.72},
+                    ]),
+                },
             }
         },
         X_test=x_test,
@@ -102,3 +109,12 @@ def test_logs_classification_and_regression_runs(tmp_path):
     assert len(runs) == 2
     assert "metrics.f1" in runs.columns
     assert "metrics.mae" in runs.columns
+
+    classification_run_id = saved["runs"][0]["run_id"]
+    client = mlflow.tracking.MlflowClient()
+    artifact_paths = {
+        item.path for item in client.list_artifacts(classification_run_id, "evaluation")
+    }
+    assert "evaluation/grid_search_cv_results.csv" in {
+        item.path for item in client.list_artifacts(classification_run_id)
+    } or "grid_search_cv_results.csv" in artifact_paths
