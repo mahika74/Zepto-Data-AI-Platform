@@ -1,0 +1,55 @@
+name: Zepto Policy RAG Retrieval Evaluation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "support_assistant/docs/**"
+      - "support_assistant/embeddings.py"
+      - "evaluation/**"
+      - ".github/workflows/zepto-policy-rag-evaluation.yml"
+  push:
+    branches:
+      - "evaluation/zepto-policy-rag-benchmark"
+    paths:
+      - "support_assistant/docs/**"
+      - "support_assistant/embeddings.py"
+      - "evaluation/**"
+      - ".github/workflows/zepto-policy-rag-evaluation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval-benchmark:
+    runs-on: ubuntu-latest
+    env:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache Hugging Face model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: zepto-all-minilm-l6-v2-ubuntu-v1
+
+      - name: Install retrieval dependencies
+        run: python -m pip install --upgrade pip chromadb sentence-transformers
+
+      - name: Run policy retrieval benchmark
+        run: python evaluation/benchmark_zepto_policy_retrieval.py
+
+      - name: Upload retrieval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zepto-policy-rag-retrieval-results
+          path: evaluation/zepto_policy_retrieval_results.json
+          if-no-files-found: warn

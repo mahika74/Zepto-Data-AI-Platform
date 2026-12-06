@@ -41,19 +41,52 @@ jobs:
           docker logs zepto-support
           exit 1
 
-      - name: Test policy question
+      - name: Test policy retrieval and source attribution
         run: |
-          curl -f \
-            -X POST http://127.0.0.1:7860/ask \
-            -H "Content-Type: application/json" \
-            -d '{"query":"What is the delivery fee?"}'
+          python - <<'PY'
+          import json
+          from urllib.request import Request, urlopen
 
-      - name: Test general question
+          payload = json.dumps({
+              "query": "Where can I see extra delivery charges before checkout?"
+          }).encode()
+          request = Request(
+              "http://127.0.0.1:7860/ask",
+              data=payload,
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urlopen(request, timeout=30) as response:
+              result = json.loads(response.read().decode("utf-8"))
+
+          assert "doc_04" in result["sources"], (
+              f"Expected doc_04 in delivery-fee sources; received {result['sources']}"
+          )
+          assert result["answer"], "Policy answer must not be empty"
+          print(json.dumps(result, indent=2))
+          PY
+
+      - name: Test general question routing
         run: |
-          curl -f \
-            -X POST http://127.0.0.1:7860/ask \
-            -H "Content-Type: application/json" \
-            -d '{"query":"What is the capital of India?"}'
+          python - <<'PY'
+          import json
+          from urllib.request import Request, urlopen
+
+          payload = json.dumps({"query": "What is the capital of India?"}).encode()
+          request = Request(
+              "http://127.0.0.1:7860/ask",
+              data=payload,
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urlopen(request, timeout=30) as response:
+              result = json.loads(response.read().decode("utf-8"))
+
+          assert result["sources"] == [], (
+              f"General question should not retrieve policy sources: {result['sources']}"
+          )
+          print(json.dumps(result, indent=2))
+          PY
 
       - name: Show container logs
         if: always()

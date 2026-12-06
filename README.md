@@ -898,3 +898,17 @@ Zepto-Data-AI-Platform/
 The **Zepto Data & AI Platform** brings together data engineering, machine learning, and generative AI into one modular capstone project.
 
 The three modules demonstrate complete workflows from **data acquisition and database analytics**, through **machine learning and model persistence**, to a **retrieval-based AI support assistant with API deployment, Docker, and automated testing**.
+
+## Policy RAG Evaluation
+
+The Support Assistant knowledge base contains eight concise, source-attributed summaries of the published Zepto Terms of Use (Version 1.5; last updated 20 August 2026): https://staticweb.zepto.com/terms-of-service/. These summaries are not the complete legal terms; product-specific conditions and later revisions may apply.
+
+A 20-query labelled benchmark runs the actual `all-MiniLM-L6-v2` and Chroma retrieval path. The latest measured run achieved **95.0% Hit@1, 100.0% Hit@3 and 0.975 MRR@3**, with **7.357 ms mean warm-model retrieval latency**. See [evaluation/RESULTS.md](evaluation/RESULTS.md) for methodology and limitations.
+
+Run it from the repository root:
+
+```bash
+python evaluation/benchmark_zepto_policy_retrieval.py
+```
+
+The benchmark uses a temporary Chroma store and writes `evaluation/zepto_policy_retrieval_results.json`. GitHub Actions runs it on relevant changes and uploads the machine-readable report as an artifact.
