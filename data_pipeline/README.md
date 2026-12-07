@@ -69,7 +69,7 @@ The cell calls \`rebuild_sqlite_database()\` from \`database_utils.py\`. That fu
 4. Recreates both tables and their primary/foreign-key relationship.
 5. Inserts the current cleaned rows and validates the final row counts and foreign keys.
 
-Re-running the cell or the standalone script replaces the prior database contents. It does not append duplicate book rows. The generated `books.db` is intentionally not committed, preventing a stale database from being mistaken for the current cleaned dataset.
+Re-running the cell or the standalone script replaces the prior database contents. It does not append duplicate book rows. The standalone command writes `books.db` next to `clean_books.csv`. The generated database is intentionally not committed, preventing a stale database from being mistaken for the current cleaned dataset.
 
 ## SQL Analysis
 
