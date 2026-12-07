@@ -93,5 +93,45 @@ class DatabasePipelineRegressionTests(unittest.TestCase):
         pd.testing.assert_frame_equal(sql_result, pandas_result, check_dtype=True)
 
 
+    def test_repository_csv_rebuild_and_join_equivalence(self) -> None:
+        csv_path = Path(__file__).with_name("clean_books.csv")
+        if not csv_path.is_file():
+            self.skipTest("Repository clean_books.csv is not available.")
+
+        real_cleaned_data = pd.read_csv(csv_path)
+        stats = rebuild_sqlite_database(real_cleaned_data, self.database_path)
+        self.assertEqual(stats["books"], len(real_cleaned_data))
+
+        selected_columns = [
+            "book_id", "title", "price_gbp", "rating", "in_stock", "category_name"
+        ]
+        with sqlite3.connect(self.database_path) as connection:
+            sql_result = pd.read_sql_query(
+                """SELECT b.book_id, b.title, b.price_gbp, b.rating, b.in_stock,
+                          c.category_name
+                   FROM books AS b
+                   INNER JOIN categories AS c ON b.category_id = c.category_id
+                   ORDER BY b.rating DESC, b.book_id ASC
+                   LIMIT 10""",
+                connection,
+            )
+            books_db = pd.read_sql_query("SELECT * FROM books", connection)
+            categories_db = pd.read_sql_query("SELECT * FROM categories", connection)
+
+        pandas_result = (
+            books_db.merge(categories_db, on="category_id", how="inner")
+            .sort_values(
+                by=["rating", "book_id"],
+                ascending=[False, True],
+                kind="mergesort",
+            )
+            .loc[:, selected_columns]
+            .head(10)
+            .reset_index(drop=True)
+        )
+        sql_result = sql_result.loc[:, selected_columns].reset_index(drop=True)
+        pd.testing.assert_frame_equal(sql_result, pandas_result, check_dtype=True)
+
+
 if __name__ == "__main__":
     unittest.main()
