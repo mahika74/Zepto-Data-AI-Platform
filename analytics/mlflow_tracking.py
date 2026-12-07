@@ -74,6 +74,9 @@ def _log_model_artifact(
         name=artifact_name,
         signature=signature,
         input_example=example,
+        # The fitted sklearn pipelines contain NumPy dtype metadata. Explicitly
+        # trust this required NumPy type when MLflow validates skops artifacts.
+        skops_trusted_types=["numpy.dtype"],
     )
 
 
