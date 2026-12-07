@@ -137,3 +137,18 @@ def rebuild_sqlite_database(
         raise
     finally:
         connection.close()
+
+
+if __name__ == "__main__":
+    data_dir = Path(__file__).resolve().parent
+    csv_path = data_dir / "clean_books.csv"
+    if not csv_path.is_file():
+        raise FileNotFoundError(
+            f"Expected cleaned dataset at {csv_path}. Run the cleaning notebook first."
+        )
+
+    cleaned = pd.read_csv(csv_path)
+    stats = rebuild_sqlite_database(cleaned, data_dir / "books.db")
+    print("SQLite database rebuilt successfully.")
+    print(f"Books: {stats['books']}")
+    print(f"Categories: {stats['categories']}")
