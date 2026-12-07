@@ -59,7 +59,7 @@ The \`category_id\` field connects the \`books\` table to the \`categories\` tab
 
 ## Repeatable database rebuild
 
-Run the database-loading cell in \`01_data_pipelinne.ipynb\` after creating \`df_clean\`.
+Run the database-loading cell in \`01_data_pipeline.ipynb\` after creating \`df_clean\`.
 
 The cell calls \`rebuild_sqlite_database()\` from \`database_utils.py\`. That function:
 
@@ -105,7 +105,7 @@ The tests verify that repeated database rebuilds preserve row counts and that SQ
 
 \`\`\`text
 data_pipeline/
-├── 01_data_pipelinne.ipynb
+├── 01_data_pipeline.ipynb
 ├── database_utils.py
 ├── test_database_utils.py
 ├── clean_books.csv
