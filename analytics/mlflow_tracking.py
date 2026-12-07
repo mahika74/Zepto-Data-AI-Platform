@@ -74,6 +74,8 @@ def _log_model_artifact(
         name=artifact_name,
         signature=signature,
         input_example=example,
+        # Explicitly trust NumPy dtype metadata used by fitted sklearn estimators.
+        skops_trusted_types=["numpy.dtype"],
     )
 
 
