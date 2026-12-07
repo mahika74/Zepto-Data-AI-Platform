@@ -24,7 +24,8 @@ Zepto-Data-AI-Platform/
 ├── data_pipeline/
 │   ├── 01_data_pipeline.ipynb
 │   ├── README.md
-│   ├── books.db
+│   ├── database_utils.py
+│   ├── test_database_utils.py
 │   ├── clean_books.csv
 │   └── query_results.txt
 │
@@ -128,8 +129,9 @@ Query Results
 
 ```text
 data_pipeline/
-├── 01_data_pipeline.ipynb
-├── books.db
+├── 01_data_pipelinne.ipynb
+├── database_utils.py
+├── test_database_utils.py
 ├── clean_books.csv
 ├── query_results.txt
 └── README.md
@@ -785,7 +787,7 @@ Important datasets and model artifacts are stored with the project where require
 
 ```text
 clean_books.csv
-books.db
+# books.db is regenerated locally by data_pipeline/database_utils.py
 titanic.csv
 best_pipeline.joblib
 ```
